@@ -61,8 +61,14 @@ def text(x, y, s, size, cls="", attrs=""):
 
 def wrap(s, size, width):
     # shortcut: ~0.5em per char (measured Geist prose ≈ 0.45em) instead of real glyph widths; fine for short card copy
-    lines = textwrap.wrap(s, max(1, int(width / (size * 0.5))), break_on_hyphens=False)
-    return [line.removesuffix(" ·").removeprefix("· ") for line in lines]  # a separator at a line break is noise
+    per = max(1, int(width / (size * 0.5)))
+    lines = []
+    for segment in s.split(" · "):  # prefer breaking at the separators, never leave one dangling at a line end
+        parts = textwrap.wrap(segment, per, break_on_hyphens=False)
+        if lines and parts and len(lines[-1]) + 3 + len(parts[0]) <= per:
+            lines[-1] += " · " + parts.pop(0)
+        lines += parts
+    return lines
 
 
 def hero(portrait):

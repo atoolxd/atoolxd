@@ -34,6 +34,15 @@ def fixture(empty=False):
 PORTRAIT = ["#" * 60] * 34
 
 
+class Wrap(unittest.TestCase):
+    def test_wrap_breaks_at_separator(self):
+        self.assertEqual(rc.wrap("WASM inference benchmark · M.Sc. AI/ML", 13.5, 236),
+                         ["WASM inference benchmark", "M.Sc. AI/ML"])
+
+    def test_wrap_joins_short_segments(self):
+        self.assertEqual(rc.wrap("a · b", 14, 400), ["a · b"])
+
+
 class Render(unittest.TestCase):
     def render(self, data):
         self.tmp = tempfile.TemporaryDirectory()
