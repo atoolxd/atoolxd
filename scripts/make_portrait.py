@@ -8,10 +8,11 @@ import os
 import sys
 
 import numpy as np
-from PIL import Image, ImageDraw, ImageFilter, ImageOps
+from PIL import Image, ImageChops, ImageDraw, ImageFilter, ImageOps
 
 RAMP = " .:-=+*#%@"
-CROP = (190, 440, 770, 1020)  # head + shoulders on the 960x1280 photo; keeps the people on the right out
+CROP = (220, 450, 740, 970)  # head + shoulders on the 960x1280 photo; keeps the people on the right out
+HEAD = (131, 15, 381, 345)  # head ellipse, crop coordinates
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "data", "portrait.txt")
 
 
@@ -26,11 +27,15 @@ def prepare(photo):
     # bust-shaped mask (head + shoulders, in crop coordinates) so the busy background drops to black
     mask = Image.new("L", img.size, 0)
     draw = ImageDraw.Draw(mask)
-    draw.ellipse((161, 25, 411, 355), fill=255)
-    draw.ellipse((-50, 270, 630, 950), fill=255)
+    draw.ellipse(HEAD, fill=255)
+    draw.ellipse((-80, 260, 600, 940), fill=255)
     mask = mask.filter(ImageFilter.GaussianBlur(10))
     subject = ImageOps.equalize(img, mask=mask).filter(ImageFilter.UnsharpMask(radius=4, percent=160, threshold=2))
-    return Image.composite(subject, Image.new("L", img.size, 0), mask)
+    out = Image.composite(subject, Image.new("L", img.size, 0), mask)
+    # dim everything but the head so the face is the brightest, most legible part
+    weight = Image.new("L", img.size, 160)
+    ImageDraw.Draw(weight).ellipse(HEAD, fill=255)
+    return ImageChops.multiply(out, weight.filter(ImageFilter.GaussianBlur(25)))
 
 
 def main(photo, out=OUT):

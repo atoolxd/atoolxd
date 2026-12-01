@@ -1,0 +1,200 @@
+"""Render the profile README cards (cards/*.svg) from data/contributions.json and data/portrait.txt.
+
+Each card is a standalone SVG shown through <img> on GitHub, so it can only use what GitHub
+allows there: inline CSS animation and fonts embedded as data URIs (no JS, no external requests).
+Stdlib only, so the daily Action needs no extra installs.
+Palette = atulkharel.com.np tokens. Fonts = Geist / Geist Mono (SIL OFL), subset in fonts/.
+"""
+import base64
+import datetime
+import json
+import os
+import sys
+import textwrap
+from html import escape
+
+ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
+
+BG, BORDER, TEXT, ACCENT = "#160f12", "#4e3c44", "#f4ecef", "#d67ea9"
+LEVELS = ["#2e2328", "#603e4f", "#8a556f", "#b46c8f", ACCENT]  # empty -> accent
+MONTHS = "Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec".split()
+FONTS = {
+    "sans": ("Geist", 400, "geist-400.woff"),
+    "sans-b": ("Geist", 600, "geist-600.woff"),
+    "mono": ("Geist Mono", 400, "geistmono-400.woff"),
+}
+BASE_CSS = (
+    "text{font-family:Geist,system-ui,sans-serif;fill:#f4ecef}"
+    ".mono{font-family:'Geist Mono',ui-monospace,monospace}"
+    ".b{font-weight:600}.m{fill-opacity:.62}.a{fill:#d67ea9}"
+    "@keyframes in{from{opacity:0}to{opacity:1}}"
+    "@keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}"
+    "@keyframes pulse{0%,100%{opacity:1}50%{opacity:.25}}"
+    "@media (prefers-reduced-motion:reduce){*{animation:none!important}}"
+)
+
+
+def font_css(*keys):
+    css = []
+    for key in keys:
+        family, weight, name = FONTS[key]
+        with open(os.path.join(ROOT, "fonts", name), "rb") as f:
+            data = base64.b64encode(f.read()).decode()
+        css.append(f"@font-face{{font-family:'{family}';font-weight:{weight};"
+                   f"src:url(data:font/woff;base64,{data}) format('woff')}}")
+    return "".join(css)
+
+
+def svg(w, h, title, body, fonts, css=""):
+    return (
+        f'<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}" viewBox="0 0 {w} {h}" '
+        f'role="img" aria-label="{escape(title)}"><title>{escape(title)}</title>'
+        f"<style>{font_css(*fonts)}{BASE_CSS}{css}</style>"
+        f'<rect x=".5" y=".5" width="{w - 1}" height="{h - 1}" rx="14" fill="{BG}" stroke="{BORDER}"/>'
+        f"{body}</svg>\n"
+    )
+
+
+def text(x, y, s, size, cls="", attrs=""):
+    return f'<text x="{x}" y="{y}" font-size="{size}" class="{cls}"{attrs}>{escape(s)}</text>'
+
+
+def wrap(s, size, width):
+    # shortcut: ~0.5em per char (measured Geist prose ≈ 0.45em) instead of real glyph widths; fine for short card copy
+    lines = textwrap.wrap(s, max(1, int(width / (size * 0.5))), break_on_hyphens=False)
+    return [line.removesuffix(" ·").removeprefix("· ") for line in lines]  # a separator at a line break is noise
+
+
+def hero(portrait):
+    w, h, box, pad = 880, 368, 320, 24
+    rows, cols = len(portrait), max((len(r) for r in portrait), default=1)
+    fs = min(box / (cols * 0.6), box / (rows * 1.1)) if rows else 10  # Geist Mono advance = 0.6em
+    lh = fs * 1.1
+    # tone carries the image at this size, glyph shape barely does: 6 steps dark plum -> light rose (no white: it blots)
+    tones = [(".:", "t1"), ("-=", "t2"), ("+*", "t3"), ("#", "t4"), ("%", "t5"), ("@", "t6")]
+    art = []
+    for i, row in enumerate(portrait):
+        layers = []
+        for chars, cls in tones:
+            line = "".join(c if c in chars else " " for c in row)
+            if line.strip():
+                layers.append(text(pad, f"{pad + (i + 1) * lh:.2f}", line, f"{fs:.2f}", f"mono p {cls}",
+                                   ' xml:space="preserve"'))
+        art.append(f'<g class="r" style="animation-delay:{i * 22}ms">{"".join(layers)}</g>')
+
+    x, tw = pad + box + 40, w - (pad + box + 40) - 32
+    summary = wrap("4+ years taking projects from proposal to delivery in Python, Django and Next.js. "
+                   "Now owning a live threat-intelligence platform and moving into applied AI/ML.", 15, tw)
+    info = [
+        text(x, 104, "Atul Ballav Kharel", 40, "b"),
+        text(x, 138, "Technical Project Manager · AI/ML Engineer", 19, "a"),
+        text(x, 178, "Co-founder @ Zubbla · Lead Dev & PM @ Rocketeers", 15),
+        text(x, 200, "M.Sc. AI/ML @ SRM · from Nepal", 15, "m"),
+    ] + [text(x, 248 + i * 22, line, 15, "m") for i, line in enumerate(summary)]
+    css = (".p{white-space:pre}.t1{fill:#4a3340}.t2{fill:#6f4b5d}.t3{fill:#a16d8f}.t4{fill:#c47aa0}"
+           ".t5{fill:#d67ea9}.t6{fill:#eeb6cf}"
+           ".r{animation:in .35s ease-out both}.info{animation:rise .7s .3s ease-out both}")
+    return svg(w, h, "Atul Ballav Kharel, Technical Project Manager and AI/ML Engineer",
+               "".join(art) + f'<g class="info">{"".join(info)}</g>', ("sans", "sans-b", "mono"), css)
+
+
+def heatmap(data):
+    w, h, cell, step, gy = 880, 224, 12, 15, 72
+    days = data["days"]
+    start = datetime.date.fromisoformat(days[0]["date"]) if days else datetime.date.today()
+    offset = (start.weekday() + 1) % 7  # GitHub columns start on Sunday
+    cols, months = {}, {}
+    for d in days:
+        date = datetime.date.fromisoformat(d["date"])
+        col = ((date - start).days + offset) // 7
+        row = (date.weekday() + 1) % 7
+        cols.setdefault(col, []).append(
+            f'<rect x="{col * step}" y="{row * step}" width="{cell}" height="{cell}" rx="2.5" '
+            f'fill="{LEVELS[max(0, min(4, d["level"]))]}"/>')
+        if date.day == 1:
+            months[col] = MONTHS[date.month - 1]
+    ncols = max(cols, default=52) + 1
+    gx = (w - (ncols * step - (step - cell))) / 2
+
+    grid = "".join(f'<g class="c" style="animation-delay:{c * 14}ms">{"".join(r)}</g>' for c, r in sorted(cols.items()))
+    labels = "".join(text(c * step, -10, m, 11, "mono m") for c, m in months.items())
+    stamp = f"refreshed {data['updated']}"
+    stats = [f"{data['current_streak']}-day streak", f"longest {data['longest_streak']}"]
+    if data["busiest"]["count"]:
+        stats.append(f"best day {data['busiest']['count']} on {data['busiest']['date']}")
+    body = (
+        text(gx, 40, "Contributions", 17, "b")
+        + f'<circle class="live" cx="{w - gx - len(stamp) * 7.2 - 12}" cy="35.5" r="3.5" fill="{ACCENT}"/>'
+        + text(w - gx, 40, stamp, 12, "mono m", ' text-anchor="end"')
+        + f'<g transform="translate({gx:.1f},{gy})">{labels}{grid}</g>'
+        + f'<text x="{gx}" y="{h - 26}" font-size="14"><tspan class="b">{data["total"]}</tspan>'
+        + f'<tspan class="m"> contributions in the last year · {escape(" · ".join(stats))}</tspan></text>'
+    )
+    css = ".c{animation:rise .4s ease-out both}.live{animation:pulse 2s ease-in-out infinite}"
+    return svg(w, h, f"{data['total']} GitHub contributions in the last year", body, ("sans", "sans-b", "mono"), css)
+
+
+def tile(label, value, caption):
+    w, h = 284, 160
+    lines = wrap(caption, 13.5, w - 48)
+    body = text(24, 40, label, 15, "b a") + text(24, 96, value, 44, "b") + "".join(
+        text(24, 124 + i * 18, line, 13.5, "m") for i, line in enumerate(lines))
+    return svg(w, h, f"{label}: {value} {caption}", body, ("sans", "sans-b"))
+
+
+def title(s):
+    return svg(880, 56, s, text(24, 36, s, 20, "b"), ("sans-b",))
+
+
+def project(name, role, blurb, link):
+    w, h = 434, 176
+    lines = wrap(blurb, 14, w - 48)
+    body = (text(24, 44, name, 20, "b") + text(24, 68, role, 14, "a")
+            + "".join(text(24, 100 + i * 20, line, 14, "m") for i, line in enumerate(lines))
+            + text(24, h - 24, f"{link} ↗", 12.5, "mono m"))
+    return svg(w, h, f"{name}, {role}: {blurb}", body, ("sans", "sans-b", "mono"))
+
+
+def render_all(data, portrait, out_dir):
+    cards = {
+        "hero.svg": hero(portrait),
+        "heatmap.svg": heatmap(data),
+        "tile-ship.svg": tile("Ship", "15+", "live sites shipped for clients"),
+        "tile-code.svg": tile("Code", str(data["total"]), "contributions in the last year"),
+        "tile-research.svg": tile("Research", "Edge LLMs", "WASM inference benchmark · M.Sc. AI/ML"),
+        "title-building.svg": title("What I'm building"),
+        "project-zubbla.svg": project("Zubbla", "Co-founder & PM",
+                                      "Post a task, hire a neighbour. Task marketplace on web, iOS and Android.",
+                                      "zubbla.com"),
+        "project-rocketeers.svg": project("Rocketeers Consultation Group", "Lead Dev & PM",
+                                          "Rebuilt rocketeers.com.au; run delivery for Wavense and Zubbla.",
+                                          "rocketeers.com.au"),
+        "project-wavense.svg": project("Wavense", "Technical owner",
+                                       "Threat-intel platform: CVE pipeline from NIST NVD via n8n into Django REST + PostgreSQL.",
+                                       "wavense.com"),
+        "project-wasm.svg": project("wasm-slm-edge-cloud-bench", "Research",
+                                    "Quantized small-LLM inference via WasmEdge / WASI-NN, edge vs cloud.",
+                                    "github.com/atoolxd/wasm-slm-edge-cloud-bench"),
+    }
+    os.makedirs(out_dir, exist_ok=True)
+    paths = []
+    for name, content in cards.items():
+        path = os.path.join(out_dir, name)
+        with open(path, "w", encoding="utf-8", newline="\n") as f:
+            f.write(content)
+        paths.append(path)
+    return paths
+
+
+def main():
+    with open(os.path.join(ROOT, "data", "contributions.json"), encoding="utf-8") as f:
+        data = json.load(f)
+    with open(os.path.join(ROOT, "data", "portrait.txt"), encoding="utf-8") as f:
+        portrait = f.read().splitlines()
+    paths = render_all(data, portrait, os.path.join(ROOT, "cards"))
+    print(f"rendered {len(paths)} cards")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
