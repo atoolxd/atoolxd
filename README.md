@@ -1,6 +1,6 @@
 <!-- Cards are animated SVGs drawn by scripts/render_cards.py and refreshed daily by .github/workflows/update-cards.yml. Keep the block below free of blank lines: a blank line ends GitHub's HTML block. -->
 <div align="center">
-<a href="https://www.atulkharel.com.np"><img src="./cards/hero.svg" width="100%" alt="Atul Ballav Kharel, Technical Project Manager and AI/ML Engineer. Co-founder of Zubbla, Lead Dev and PM at Rocketeers, M.Sc. AI/ML at SRM, from Nepal."></a>
+<a href="https://www.atulkharel.com.np"><img src="./cards/hero.svg" width="100%" alt="Atul Ballav Kharel, Technical Project Manager and AI/ML Engineer. Co-founder of Zubbla, Lead Dev and PM at Rocketeers, M.Sc. AI/ML, from Nepal."></a>
 <img src="./cards/heatmap.svg" width="100%" alt="GitHub contribution heatmap for the last 12 months, with current and longest streak, refreshed daily.">
 <a href="https://www.atulkharel.com.np"><img src="./cards/tile-ship.svg" width="32%" alt="Ship: 15+ live sites shipped for clients."></a>
 <a href="https://github.com/atoolxd"><img src="./cards/tile-code.svg" width="32%" alt="Code: contributions in the last year."></a>

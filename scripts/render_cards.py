@@ -101,7 +101,7 @@ def hero(portrait):
         text(x, 120, "Atul Ballav Kharel", 40, "b"),
         text(x, 154, "Technical Project Manager · AI/ML Engineer", 19, "a"),
         text(x, 194, "Co-founder @ Zubbla · Lead Dev & PM @ Rocketeers", 15),
-        text(x, 216, "M.Sc. AI/ML @ SRM · from Nepal", 15, "m"),
+        text(x, 216, "M.Sc. AI/ML · from Nepal", 15, "m"),
     ] + [text(x, 264 + i * 22, line, 15, "m") for i, line in enumerate(summary)]
     # Geist Mono ligates %% ### ... ~~ into single glyphs, which would knock the portrait off its character grid
     css = (".p{white-space:pre;font-variant-ligatures:none}" + "".join(f".t{k}{{fill:{c}}}" for k, c in enumerate(PORTRAIT_TONES))
