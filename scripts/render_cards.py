@@ -18,6 +18,11 @@ ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 BG, BORDER, TEXT, ACCENT = "#160f12", "#4e3c44", "#f4ecef", "#d67ea9"
 LEVELS = ["#2e2328", "#603e4f", "#8a556f", "#b46c8f", ACCENT]  # empty -> accent
 MONTHS = "Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec".split()
+# hero portrait glyphs, sorted by measured Geist Mono ink coverage; each glyph gets its own tone (dim mauve -> rose white).
+# make_portrait.py picks the glyph whose coverage x tone brightness matches the photo, so change both lists together.
+PORTRAIT = ".:~!+*coa#%B$@"
+PORTRAIT_TONES = ["#6a5660", "#77636d", "#846f7a", "#917c86", "#9e8893", "#ab95a0", "#b8a2ad",
+                  "#c3acb7", "#cab5bf", "#d1bec7", "#d8c6cf", "#e0cfd7", "#e7d7df", "#eee0e7"]
 FONTS = {
     "sans": ("Geist", 400, "geist-400.woff"),
     "sans-b": ("Geist", 600, "geist-600.woff"),
@@ -72,34 +77,35 @@ def wrap(s, size, width):
 
 
 def hero(portrait):
-    w, h, box, pad = 880, 368, 320, 24
+    w, h = 880, 400
+    box = h  # portrait bleeds to the card's top, left and bottom edges; make_portrait fades the shoulders out
     rows, cols = len(portrait), max((len(r) for r in portrait), default=1)
-    fs = min(box / (cols * 0.6), box / (rows * 1.1)) if rows else 10  # Geist Mono advance = 0.6em
-    lh = fs * 1.1
-    # tone carries the image at this size, glyph shape barely does: 6 steps dark plum -> light rose (no white: it blots)
-    tones = [(".:", "t1"), ("-=", "t2"), ("+*", "t3"), ("#", "t4"), ("%", "t5"), ("@", "t6")]
+    fs = min(box / (cols * 0.6), box / rows) if rows else 10  # Geist Mono advance = 0.6em; 1em rows leave no gaps
     art = []
     for i, row in enumerate(portrait):
         layers = []
-        for chars, cls in tones:
-            line = "".join(c if c in chars else " " for c in row)
-            if line.strip():
-                layers.append(text(pad, f"{pad + (i + 1) * lh:.2f}", line, f"{fs:.2f}", f"mono p {cls}",
-                                   ' xml:space="preserve"'))
-        art.append(f'<g class="r" style="animation-delay:{i * 22}ms">{"".join(layers)}</g>')
+        for k, ch in enumerate(PORTRAIT):
+            line = "".join(c if c == ch else " " for c in row).rstrip()
+            run = line.lstrip()
+            if run:  # skip the leading spaces via x: keeps the SVG small
+                # textLength pins the run to exact cells: browsers round tiny glyph advances, so layers would drift apart
+                layers.append(text(f"{(len(line) - len(run)) * 0.6 * fs:.2f}", f"{(i + 0.8) * fs:.2f}", run,
+                                   f"{fs:.2f}", f"mono p t{k}", f' xml:space="preserve" textLength="'
+                                   f'{len(run) * 0.6 * fs:.2f}" lengthAdjust="spacing"'))
+        art.append(f'<g class="r" style="animation-delay:{i * 14}ms">{"".join(layers)}</g>')
 
-    x, tw = pad + box + 40, w - (pad + box + 40) - 32
+    x, tw = box + 16, w - (box + 16) - 32
     summary = wrap("4+ years taking projects from proposal to delivery in Python, Django and Next.js. "
                    "Now owning a live threat-intelligence platform and moving into applied AI/ML.", 15, tw)
     info = [
-        text(x, 104, "Atul Ballav Kharel", 40, "b"),
-        text(x, 138, "Technical Project Manager · AI/ML Engineer", 19, "a"),
-        text(x, 178, "Co-founder @ Zubbla · Lead Dev & PM @ Rocketeers", 15),
-        text(x, 200, "M.Sc. AI/ML @ SRM · from Nepal", 15, "m"),
-    ] + [text(x, 248 + i * 22, line, 15, "m") for i, line in enumerate(summary)]
-    css = (".p{white-space:pre}.t1{fill:#4a3340}.t2{fill:#6f4b5d}.t3{fill:#a16d8f}.t4{fill:#c47aa0}"
-           ".t5{fill:#d67ea9}.t6{fill:#eeb6cf}"
-           ".r{animation:in .35s ease-out both}.info{animation:rise .7s .3s ease-out both}")
+        text(x, 120, "Atul Ballav Kharel", 40, "b"),
+        text(x, 154, "Technical Project Manager · AI/ML Engineer", 19, "a"),
+        text(x, 194, "Co-founder @ Zubbla · Lead Dev & PM @ Rocketeers", 15),
+        text(x, 216, "M.Sc. AI/ML @ SRM · from Nepal", 15, "m"),
+    ] + [text(x, 264 + i * 22, line, 15, "m") for i, line in enumerate(summary)]
+    # Geist Mono ligates %% ### ... ~~ into single glyphs, which would knock the portrait off its character grid
+    css = (".p{white-space:pre;font-variant-ligatures:none}" + "".join(f".t{k}{{fill:{c}}}" for k, c in enumerate(PORTRAIT_TONES))
+           + ".r{animation:in .35s ease-out both}.info{animation:rise .7s .3s ease-out both}")
     return svg(w, h, "Atul Ballav Kharel, Technical Project Manager and AI/ML Engineer",
                "".join(art) + f'<g class="info">{"".join(info)}</g>', ("sans", "sans-b", "mono"), css)
 
