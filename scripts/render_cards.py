@@ -100,7 +100,7 @@ def hero(portrait):
     info = [
         text(x, 120, "Atul Ballav Kharel", 40, "b"),
         text(x, 154, "Technical Project Manager · AI/ML Engineer", 19, "a"),
-        text(x, 194, "Owns a task marketplace: post a task, hire a neighbour", 15),
+        text(x, 194, "Tech Lead of a task marketplace: post a task, hire a neighbour", 15),
         text(x, 216, "Lead Dev & PM @ Rocketeers", 15),
         text(x, 238, "M.Sc. AI/ML · from Nepal", 15, "m"),
     ] + [text(x, 276 + i * 22, line, 15, "m") for i, line in enumerate(summary)]
@@ -176,7 +176,7 @@ def render_all(data, portrait, out_dir):
         "tile-code.svg": tile("Code", str(data["total"]), "contributions in the last year"),
         "tile-research.svg": tile("Research", "Edge LLMs", "WASM inference benchmark · M.Sc. AI/ML"),
         "title-building.svg": title("What I'm building"),
-        "project-zubbla.svg": project("Zubbla", "Owner",
+        "project-zubbla.svg": project("Zubbla", "Tech Lead",
                                       "Post a task, hire a neighbour. Task marketplace on web, iOS and Android.",
                                       "zubbla.com"),
         "project-rocketeers.svg": project("Rocketeers Consultation Group", "Lead Dev & PM",
