@@ -95,12 +95,12 @@ def hero(portrait):
         art.append(f'<g class="r" style="animation-delay:{i * 14}ms">{"".join(layers)}</g>')
 
     x, tw = box + 16, w - (box + 16) - 32
-    summary = wrap("4+ years taking projects from proposal to delivery in Python, Django and Next.js. "
+    summary = wrap("3 years taking projects from proposal to delivery in Python, Django and Next.js. "
                    "Now owning a live threat-intelligence platform and moving into applied AI/ML.", 15, tw)
     info = [
         text(x, 120, "Atul Ballav Kharel", 40, "b"),
         text(x, 154, "Technical Project Manager · AI/ML Engineer", 19, "a"),
-        text(x, 194, "Co-founder @ Zubbla · Lead Dev & PM @ Rocketeers", 15),
+        text(x, 194, "Owns a gig marketplace app · Lead Dev & PM @ Rocketeers", 15),
         text(x, 216, "M.Sc. AI/ML · from Nepal", 15, "m"),
     ] + [text(x, 264 + i * 22, line, 15, "m") for i, line in enumerate(summary)]
     # Geist Mono ligates %% ### ... ~~ into single glyphs, which would knock the portrait off its character grid
