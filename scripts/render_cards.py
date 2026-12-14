@@ -100,9 +100,10 @@ def hero(portrait):
     info = [
         text(x, 120, "Atul Ballav Kharel", 40, "b"),
         text(x, 154, "Technical Project Manager · AI/ML Engineer", 19, "a"),
-        text(x, 194, "Owns a gig marketplace app · Lead Dev & PM @ Rocketeers", 15),
-        text(x, 216, "M.Sc. AI/ML · from Nepal", 15, "m"),
-    ] + [text(x, 264 + i * 22, line, 15, "m") for i, line in enumerate(summary)]
+        text(x, 194, "Owns a task marketplace: post a task, hire a neighbour", 15),
+        text(x, 216, "Lead Dev & PM @ Rocketeers", 15),
+        text(x, 238, "M.Sc. AI/ML · from Nepal", 15, "m"),
+    ] + [text(x, 276 + i * 22, line, 15, "m") for i, line in enumerate(summary)]
     # Geist Mono ligates %% ### ... ~~ into single glyphs, which would knock the portrait off its character grid
     css = (".p{white-space:pre;font-variant-ligatures:none}" + "".join(f".t{k}{{fill:{c}}}" for k, c in enumerate(PORTRAIT_TONES))
            + ".r{animation:in .35s ease-out both}.info{animation:rise .7s .3s ease-out both}")
@@ -175,7 +176,7 @@ def render_all(data, portrait, out_dir):
         "tile-code.svg": tile("Code", str(data["total"]), "contributions in the last year"),
         "tile-research.svg": tile("Research", "Edge LLMs", "WASM inference benchmark · M.Sc. AI/ML"),
         "title-building.svg": title("What I'm building"),
-        "project-zubbla.svg": project("Zubbla", "Co-founder & PM",
+        "project-zubbla.svg": project("Zubbla", "Owner",
                                       "Post a task, hire a neighbour. Task marketplace on web, iOS and Android.",
                                       "zubbla.com"),
         "project-rocketeers.svg": project("Rocketeers Consultation Group", "Lead Dev & PM",
