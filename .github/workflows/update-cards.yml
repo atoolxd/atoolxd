@@ -13,6 +13,9 @@ on:
 permissions:
   contents: write
 
+# Serialise runs so a scheduled run and a push-triggered run can't race on git push.
+concurrency: cards
+
 jobs:
   cards:
     runs-on: ubuntu-latest

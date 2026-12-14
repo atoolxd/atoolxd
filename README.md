@@ -3,7 +3,7 @@
 <a href="https://www.atulkharel.com.np"><img src="./cards/hero.svg" width="100%" alt="Atul Ballav Kharel, Technical Project Manager and AI/ML Engineer. Co-founder of Zubbla, Lead Dev and PM at Rocketeers, M.Sc. AI/ML, from Nepal."></a>
 <img src="./cards/heatmap.svg" width="100%" alt="GitHub contribution heatmap for the last 12 months, with current and longest streak, refreshed daily.">
 <a href="https://www.atulkharel.com.np"><img src="./cards/tile-ship.svg" width="32%" alt="Ship: 15+ live sites shipped for clients."></a>
-<a href="https://github.com/atoolxd"><img src="./cards/tile-code.svg" width="32%" alt="Code: contributions in the last year."></a>
+<a href="https://github.com/atoolxd"><img src="./cards/tile-code.svg" width="32%" alt="Code: 600+ contributions in the last year."></a>
 <a href="https://github.com/atoolxd/wasm-slm-edge-cloud-bench"><img src="./cards/tile-research.svg" width="32%" alt="Research: edge LLM WebAssembly inference benchmark, M.Sc. AI/ML."></a>
 <img src="./cards/title-building.svg" width="100%" alt="What I'm building">
 <a href="https://zubbla.com"><img src="./cards/project-zubbla.svg" width="49%" alt="Zubbla, Co-founder and PM: task marketplace on web, iOS and Android."></a>

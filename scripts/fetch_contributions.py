@@ -15,6 +15,7 @@ from bs4 import BeautifulSoup
 
 USER = "atoolxd"
 URL = f"https://github.com/users/{USER}/contributions"
+NEPAL = datetime.timezone(datetime.timedelta(hours=5, minutes=45))  # cron runs 00:15 NPT; UTC date would be yesterday
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "data", "contributions.json")
 
 
@@ -60,7 +61,7 @@ def main(out_path=OUT):
     if not days:
         print("no calendar cells found; GitHub markup may have changed. Keeping old data.", file=sys.stderr)
         return 1
-    data = {"user": USER, "updated": datetime.datetime.now(datetime.timezone.utc).date().isoformat(),
+    data = {"user": USER, "updated": datetime.datetime.now(NEPAL).date().isoformat(),
             **compute_stats(days), "days": days}
     os.makedirs(os.path.dirname(out_path), exist_ok=True)
     tmp = out_path + ".tmp"
